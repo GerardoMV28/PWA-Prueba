@@ -1,0 +1,120 @@
+plugins {
+    id 'java'
+    id 'jacoco'
+    id 'io.spring.dependency-management' version '1.1.6'
+    id 'org.springframework.boot' version '3.3.6'
+    id 'org.sonarqube' version '5.1.0.4882'
+    id 'org.owasp.dependencycheck' version '10.0.4'
+    id 'com.github.ben-manes.versions' version '0.51.0'
+}
+
+group = 'com.proyecto.servicio.empresa'
+version = '1.0.0'
+
+java {
+    sourceCompatibility = JavaVersion.VERSION_17
+    targetCompatibility = JavaVersion.VERSION_17
+}
+
+repositories {
+    mavenCentral()
+}
+
+dependencies {
+    // Spring Boot & Cloud
+    implementation 'org.springframework.cloud:spring-cloud-config-client:4.1.4'
+    implementation 'org.springframework.cloud:spring-cloud-starter-openfeign:4.1.4'
+    implementation 'org.springframework.boot:spring-boot-starter-web'
+    implementation 'org.springframework.boot:spring-boot-starter-validation'
+    implementation 'org.springframework.boot:spring-boot-starter-data-jpa'
+    implementation 'org.springframework.boot:spring-boot-starter-mail'
+    implementation 'org.springframework.boot:spring-boot-starter-cache'
+    implementation 'org.springframework.boot:spring-boot-starter-actuator'
+    implementation 'org.springframework.boot:spring-boot-starter-freemarker'
+
+    // Documentación OpenAPI / Swagger UI
+    implementation 'org.springdoc:springdoc-openapi-starter-webmvc-ui:2.6.0'
+
+    // Persistencia y Migraciones
+    implementation 'org.postgresql:postgresql:42.7.3'
+    implementation 'org.flywaydb:flyway-core'
+    implementation 'org.flywaydb:flyway-database-postgresql'
+    implementation 'org.hibernate.orm:hibernate-core:6.5.3.Final'
+
+    // Seguridad & JWT
+    implementation 'org.springframework.security:spring-security-crypto'
+    implementation 'io.jsonwebtoken:jjwt-api:0.11.5'
+    runtimeOnly 'io.jsonwebtoken:jjwt-impl:0.11.5'
+    runtimeOnly 'io.jsonwebtoken:jjwt-jackson:0.11.5'
+    implementation 'com.auth0:jwks-rsa:0.22.1'
+    implementation 'com.auth0:java-jwt:4.4.0'
+
+    // Utilerías y Mapeo
+    implementation 'org.apache.commons:commons-lang3:3.14.0'
+    implementation 'commons-io:commons-io:2.18.0'
+    implementation 'org.apache.httpcomponents.client5:httpclient5:5.4.1'
+    implementation 'org.mapstruct:mapstruct:1.6.3'
+    implementation 'com.google.code.gson:gson:2.10.1'
+    implementation 'org.json:json:20240303'
+
+    // Lombok & MapStruct
+    compileOnly 'org.projectlombok:lombok:1.18.34'
+    annotationProcessor 'org.projectlombok:lombok:1.18.34'
+    annotationProcessor 'org.projectlombok:lombok-mapstruct-binding:0.2.0'
+    annotationProcessor 'org.mapstruct:mapstruct-processor:1.6.3'
+
+    testCompileOnly 'org.projectlombok:lombok:1.18.34'
+    testAnnotationProcessor 'org.projectlombok:lombok:1.18.34'
+
+    // Desarrollo y Pruebas
+    developmentOnly 'org.springframework.boot:spring-boot-devtools'
+    testImplementation 'org.springframework.boot:spring-boot-starter-test'
+    testImplementation 'com.h2database:h2:2.2.224'
+    testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
+}
+
+configurations.all {
+    exclude group: 'org.apache.logging.log4j', module: 'log4j-api'
+    exclude group: 'org.apache.logging.log4j', module: 'log4j-to-slf4j'
+    exclude group: 'log4j', module: 'log4j'
+}
+
+tasks.named('test') {
+    useJUnitPlatform()
+    finalizedBy tasks.named('jacocoTestReport')
+}
+
+springBoot {
+    buildInfo()
+}
+
+sonarqube {
+    properties {
+        property 'sonar.projectName', 'PWA-Prueba - Gerardo Manzano'
+        property 'sonar.exclusions', '**/App.java,**/model/**,**/entity/**,**/config/**,**/controller/**'
+    }
+}
+
+jacocoTestReport {
+    dependsOn tasks.named('test')
+    reports {
+        xml.required = true
+        html.required = true
+    }
+}
+
+tasks.register('dockerImage', Exec) {
+    group = 'docker'
+    description = 'Construye la imagen Docker de la aplicación'
+    commandLine 'docker', 'build', '-t', 'pwa-prueba:1.0.0', projectDir.absolutePath
+}
+
+tasks.register('dockerUp', Exec) {
+    group = 'docker'
+    description = 'Levanta los contenedores con docker-compose'
+    commandLine 'docker-compose', '--compatibility', 'up'
+}
+
+dependencyCheck {
+    formats = ['JSON', 'HTML']
+}

@@ -1,0 +1,67 @@
+package com.proyecto.servicios.entity.gestopago;
+
+import jakarta.persistence.Column;
+import jakarta.persistence.Entity;
+import jakarta.persistence.GeneratedValue;
+import jakarta.persistence.GenerationType;
+import jakarta.persistence.Id;
+import jakarta.persistence.PrePersist;
+import jakarta.persistence.PreUpdate;
+import jakarta.persistence.Table;
+import lombok.Getter;
+import lombok.Setter;
+
+import java.time.LocalDateTime;
+import java.time.ZoneId;
+
+@Entity
+@Table(name = "gestopago_tokens")
+@Getter
+@Setter
+public class GestoPagoToken {
+
+    private static final ZoneId ZONA_MEXICO = ZoneId.of("America/Mexico_City");
+
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    private Integer id;
+
+    @Column(name = "id_distribuidor", nullable = false)
+    private Integer idDistribuidor;
+
+    @Column(name = "codigo_dispositivo", nullable = false, length = 100)
+    private String codigoDispositivo;
+
+    @Column(name = "token", nullable = false, columnDefinition = "TEXT")
+    private String token;
+
+    @Column(name = "token_type", length = 50)
+    private String tokenType;
+
+    @Column(name = "expires_in")
+    private Long expiresIn;
+
+    @Column(name = "fecha_creacion", nullable = false, updatable = false)
+    private LocalDateTime fechaCreacion;
+
+    @Column(name = "fecha_actualizacion", nullable = false)
+    private LocalDateTime fechaActualizacion;
+
+    @Column(name = "activo", nullable = false)
+    private Boolean activo = Boolean.TRUE;
+
+    @PrePersist
+    protected void alCrear() {
+        LocalDateTime ahora = LocalDateTime.now(ZONA_MEXICO);
+        this.fechaCreacion = ahora;
+        this.fechaActualizacion = ahora;
+        if (this.activo == null) {
+            this.activo = Boolean.TRUE;
+        }
+    }
+
+    @PreUpdate
+    protected void alActualizar() {
+        this.fechaActualizacion = LocalDateTime.now(ZONA_MEXICO);
+    }
+}

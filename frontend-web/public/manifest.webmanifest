@@ -1,0 +1,17 @@
+{
+  "name": "GestoPago - Plataforma de Pagos de Servicios",
+  "short_name": "GestoPago",
+  "description": "Consulta de catálogo, validación de referencias, pago de servicios e historial - Propietario: Gerardo Manzano",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#f4f7fb",
+  "theme_color": "#0f4c81",
+  "icons": [
+    {
+      "src": "/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

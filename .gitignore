@@ -1,0 +1,25 @@
+# Monorepo .gitignore - Plataforma GestoPago (Gerardo Manzano)
+.DS_Store
+Thumbs.db
+.env
+.env.local
+*.local.properties
+
+# Backend Gradle / Java
+backend/.gradle/
+backend/build/
+!backend/gradle/wrapper/gradle-wrapper.jar
+*.iml
+.idea/
+.vscode/
+
+# Frontend Web
+frontend-web/node_modules/
+frontend-web/dist/
+
+# Mobile Flutter
+mobile-flutter/.dart_tool/
+mobile-flutter/.packages
+mobile-flutter/build/
+mobile-flutter/.flutter-plugins
+mobile-flutter/.flutter-plugins-dependencies
