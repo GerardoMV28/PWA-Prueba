@@ -31,12 +31,15 @@ import java.net.SocketTimeoutException;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 
 @Service
 @Slf4j
 public class ProductoServiceImpl implements ProductoService {
 
     private static final String BEARER_PREFIX = "Bearer ";
+    private static final Pattern PATRON_IP_GESTOPAGO = Pattern.compile("IP=([0-9a-fA-F.:]+)");
 
     private final GestoPagoProductoClient productoClient;
     private final String apiToken;
@@ -119,8 +122,13 @@ public class ProductoServiceImpl implements ProductoService {
                 throw new ServiceResponseException("Respuesta vacía del servicio externo", 502);
             }
             if (rawXml.contains("validIPS") || rawXml.contains("isValid=false")) {
+                Matcher matcher = PATRON_IP_GESTOPAGO.matcher(rawXml);
+                String ipReportada = matcher.find() ? matcher.group(1) : "desconocida";
+                log.warn("GestoPago rechazó la IP de origen '{}' para distribuidor {}", ipReportada, idDistribuidor);
                 throw new ExternalServiceException(
-                        "GestoPago rechazó la conexión (Código 05) porque tu IP local no está en la lista blanca del distribuidor 83. Despliega el backend en Render (que usa IP autorizada por GestoPago) y coloca la URL de Render en 'Configurar URL de Servidor' para ver el catálogo en vivo.",
+                        "GestoPago rechazó la conexión (Código 05) porque la IP de origen (" + ipReportada
+                                + ") no está autorizada en la lista blanca (validIPS) del distribuidor "
+                                + idDistribuidor + ". Solicita al administrador de GestoPago dar de alta esta IP fija.",
                         org.springframework.http.HttpStatus.FORBIDDEN);
             }
             return parsearCatalogoXml(rawXml);
