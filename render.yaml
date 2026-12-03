@@ -6,7 +6,7 @@
 databases:
   - name: gestopago-db
     databaseName: gesto_pago
-    user: postgres
+    user: gestopago_user
     plan: free
 
 services:
@@ -57,4 +57,4 @@ services:
         fromService:
           type: web
           name: gestopago-backend
-          property: hostport
+          property: host
