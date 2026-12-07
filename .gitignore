@@ -23,3 +23,5 @@ mobile-flutter/.packages
 mobile-flutter/build/
 mobile-flutter/.flutter-plugins
 mobile-flutter/.flutter-plugins-dependencies
+mobile-flutter/android/.gradle/
+mobile-flutter/android/.kotlin/
